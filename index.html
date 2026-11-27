@@ -20,5 +20,5 @@
 <main><header><div><div class="eyebrow">SALES WORKSPACE</div><h2 id="pagetitle">总览仪表盘</h2></div><div class="top-actions"><button id="export-backup" class="outline hidden" onclick="exportBackup()">导出备份</button><button class="outline" onclick="document.getElementById('excel').click()">导入 Excel</button><input id="excel" type="file" accept=".xlsx" hidden onchange="importExcel(this)"><button onclick="openCustomer()">＋ 新增客户</button></div></header>
 <section id="content"></section></main></div>
 <div id="modal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3 id="modal-title">新增客户</h3><button type="button" class="ghost modal-close" aria-label="关闭" onclick="closeModal()">✕</button></div><div id="modal-body"></div></div></div>
-<div id="toast" class="toast"></div><script src="/mock-api.js?v=20261127-1"></script><script src="/app.js?v=20261126-43"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
+<div id="toast" class="toast"></div><script src="./mock-api.js?v=20261127-2"></script><script src="./app.js?v=20261126-44"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
 </body></html>
