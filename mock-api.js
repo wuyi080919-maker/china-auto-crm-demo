@@ -26,7 +26,7 @@
       return {
         id: i + 1, customer_code: `CA-${String(i + 1).padStart(5, "0")}`, name,
         original_phone: `${place[2]}${String(1000 + i).slice(-4)}`, phone_e164: `${place[2]}${String(1000 + i).slice(-4)}`,
-        country: place[0], country_code: "", city: place[1], source: sources[i % sources.length],
+        is_virtual_phone: false, social_interaction_count: i % 5, country: place[0], country_code: "", city: place[1], source: sources[i % sources.length],
         source_id: `DEMO-${10001 + i}`, source_url: "", language: i % 3 ? "English" : "Русский",
         customer_type: "海外客户", status, followup_stage: i % 4,
         followup_notes: i % 4 ? `第 ${i % 4} 次模拟回访：客户正在比较车型与价格。` : "",
@@ -73,14 +73,22 @@
     if (path === "/phone-detect") return json({ country: "待核实", country_code: "", phone_e164: url.searchParams.get("phone") || "" });
     if (path === "/dashboard") {
       const rows = active(db), count = key => Object.entries(rows.reduce((a, c) => (a[c[key] || "待核实"] = (a[c[key] || "待核实"] || 0) + 1, a), {})).map(([name, value]) => ({ name, value }));
-      return json({ total_customers: rows.length, today_contacts: rows.filter(c => c.last_contacted === new Date().toISOString().slice(0, 10)).length, by_country: count("country"), by_status: count("status") });
+      const countryCodes = {"阿联酋":"+971","沙特阿拉伯":"+966","哈萨克斯坦":"+7","俄罗斯":"+7","乌兹别克斯坦":"+998","格鲁吉亚":"+995"};
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
+      const days = Array.from({length: 30}, (_, i) => { const d = new Date(Date.now() - i * 86400000); return d.toLocaleDateString("en-CA", {timeZone:"Asia/Shanghai"}); });
+      const daily_activity = days.map((date, i) => ({date, new_customers: i === 0 ? 2 : i % 4, social_customers: i === 0 ? 3 : i % 5, contact_customers: i === 0 ? 5 : i % 6}));
+      const today_contacts = rows.filter(c => c.last_contacted === today).length;
+      return json({ total_customers: rows.length, today_contacts, today_new_customers: 2, today_social_customers: 3, daily_activity,
+        by_country: count("country").map(x => ({...x, country_code: countryCodes[x.name] || ""})), by_status: count("status") });
     }
     if (path === "/customers" && method === "GET") {
       let rows = active(db); const status = url.searchParams.get("status"); if (status) rows = rows.filter(c => c.status === status); return json(rows);
     }
     if (path === "/customers" && method === "POST") {
       const data = body(opts), id = Math.max(0, ...db.customers.map(c => c.id)) + 1;
-      const c = { id, customer_code: `CA-${String(id).padStart(5,"0")}`, name: "", phone_e164: data.original_phone || "", country: "待核实", city: "", source: "手动录入", source_id: "", language: "", customer_type: "待分类", status: "待开发", followup_stage: 0, followup_notes: "", priority_contact_count: 0, notes: "", created_at: now(), deleted_at: null, ...data };
+      const virtual = data.original_phone === "虚拟号码", phone = virtual ? `VIRTUAL-DEMO-${Date.now()}-${id}` : (data.phone_e164 || data.original_phone || "");
+      if (!virtual && phone && db.customers.some(x => !x.deleted_at && x.phone_e164 === phone)) return json({detail:"号码已存在"},409);
+      const c = { id, customer_code: `CA-${String(id).padStart(5,"0")}`, name: "", phone_e164: phone, is_virtual_phone: virtual, social_interaction_count: 0, country: "待核实", city: "", source: "手动录入", source_id: "", language: "", customer_type: "待分类", status: "待开发", followup_stage: 0, followup_notes: "", priority_contact_count: 0, notes: "", created_at: now(), deleted_at: null, ...data, phone_e164: phone, is_virtual_phone: virtual };
       db.customers.push(c); save(db); return json(c, 201);
     }
     if ((match = path.match(/^\/customers\/(\d+)$/))) {
@@ -91,6 +99,7 @@
     if ((match = path.match(/^\/customers\/(\d+)\/restore$/))) { const c = db.customers.find(x => x.id === Number(match[1])); if (c) c.deleted_at = null; save(db); return json(c || {}); }
     if (path === "/customers-trash") return json(db.customers.filter(c => c.deleted_at));
     if ((match = path.match(/^\/customers\/(\d+)\/followup$/))) { const c = db.customers.find(x => x.id === Number(match[1])), data = body(opts); if (c) { c.followup_stage = data.visit_number; c.followup_notes = data.notes || ""; save(db); } return json(c || {}); }
+    if ((match = path.match(/^\/customers\/(\d+)\/social-interaction$/)) && method === "POST") { const c=db.customers.find(x=>x.id===Number(match[1])), delta=Number(body(opts).delta||0); if(c){c.social_interaction_count=Math.max(0,Number(c.social_interaction_count||0)+delta);if(delta>0)c.last_contacted=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Shanghai"});save(db);} return json({id:Number(match[1]),social_interaction_count:c?.social_interaction_count||0}); }
     if ((match = path.match(/^\/customers\/(\d+)\/priority-contacts$/)) && method === "GET") return json((db.interactions[match[1]] || []).filter(x => !x.deleted_at).sort((a,b) => b.id-a.id));
     if ((match = path.match(/^\/customers\/(\d+)\/priority-contact$/)) && method === "POST") { const id = Number(match[1]), data = body(opts), list = db.interactions[id] ||= [], item = { id: Date.now(), customer_id: id, content: data.notes, created_at: now(), deleted_at: null }; list.push(item); const c = db.customers.find(x => x.id === id); if (c) c.priority_contact_count = list.filter(x => !x.deleted_at).length; save(db); return json(item, 201); }
     if ((match = path.match(/^\/customers\/(\d+)\/priority-contacts\/(\d+)$/)) && method === "DELETE") { const id = Number(match[1]), item = (db.interactions[id] || []).find(x => x.id === Number(match[2])); if (item) item.deleted_at = now(); const c = db.customers.find(x => x.id === id); if (c) c.priority_contact_count = (db.interactions[id] || []).filter(x => !x.deleted_at).length; save(db); return json({ priority_contact_count: c?.priority_contact_count || 0 }); }
