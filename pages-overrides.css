@@ -1,0 +1,13 @@
+/* Actions requiring the Mac backend are not available in this static Pages app. */
+#export-backup,
+#import-backup-trigger,
+#backup-file {
+  display: none !important;
+}
+
+.login-card small {
+  display: block;
+  margin-top: 12px;
+  line-height: 1.5;
+  color: #64748b;
+}
