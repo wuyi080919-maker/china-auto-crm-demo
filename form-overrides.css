@@ -2117,10 +2117,22 @@ body.modal-open {
   .second-social-fields { grid-template-columns: 1fr; gap: 4px; }
   .social-field-toggles { gap: 3px; }
   .second-social-toggle { padding: 3px 4px; font-size: 7px; }
+  .social-account-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 3px; min-width: 0; overflow: hidden; }
+  .social-account-actions .social-source-link { margin: 0; }
+  .social-account-actions .social-link-short { display: none; }
+  .social-account-actions-three { display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; overflow: hidden; }
+  .social-account-actions-three .social-link-open { display: inline; }
+  .social-account-actions-three .social-link-platform { display: none; }
+  .social-account-actions-three .social-link-short { display: inline; }
+  .social-account-actions-three .social-source-link { flex: 0 1 auto; min-width: 0; padding: 0; font-size: 5px; }
+  .social-platform-labels.social-three,
+  .social-account-copies.social-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
   .social-platform-labels { font-size: 6px; }
   .social-account-actions { gap: 2px; }
   .social-account-actions .social-source-link,
   .social-account-copies .copy-btn { padding: 1px 2px; font-size: 6px; }
+  .social-account-actions-three .social-source-link { flex: 0 1 auto; min-width: 0; padding: 0; font-size: 5px; }
+  .social-account-actions:not(.social-account-actions-three) .social-source-link { font-size: 5px; }
 }
 
 /* Restore the initial compact inline layout for customer name and followers. */
