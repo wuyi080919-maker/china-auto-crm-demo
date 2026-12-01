@@ -2088,17 +2088,18 @@ body.modal-open {
 .settings-nav { white-space: nowrap; }
 .mobile-settings-button { display: none; }
 .account-menu-actions { flex-wrap: wrap; }
-.second-social-toggle { margin-right: auto; flex: 0 0 auto; width: auto; white-space: nowrap; }
+.social-field-toggles { display: flex; align-items: center; gap: 5px; margin-right: auto; min-width: 0; }
+.second-social-toggle { flex: 0 0 auto; width: auto; white-space: nowrap; padding: 4px 6px; font-size: 8px; }
 .second-social-fields { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .social-platform-labels,
 .social-account-actions,
-.social-account-copies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 4px; min-width: 0; }
-.social-platform-labels { margin: 1px 0 3px; color: #667085; font-size: 9px; font-weight: 700; }
-.social-platform-abbr { min-width: 24px; }
+.social-account-copies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 2px; min-width: 0; }
+.social-platform-labels { margin: 1px 0 2px; color: #667085; font-size: 7px; font-weight: 700; }
+.social-platform-abbr { min-width: 0; }
 .social-account-actions { gap: 3px; }
-.social-account-actions .social-source-link { justify-self: start; padding: 2px 4px; font-size: 9px; white-space: nowrap; }
+.social-account-actions .social-source-link { justify-self: start; padding: 1px 3px; font-size: 7px; white-space: nowrap; }
 .social-account-copies { margin-top: 2px; gap: 3px; }
-.social-account-copies .copy-btn { justify-self: start; padding: 2px 4px; font-size: 8px; white-space: nowrap; }
+.social-account-copies .copy-btn { justify-self: start; padding: 1px 3px; font-size: 6px; white-space: nowrap; }
 @media (min-width: 851px) {
   #modal:has(#customer-form) { padding: 6px; }
   .modal-card:has(#customer-form) { max-height: calc(100dvh - 12px); padding: 14px; }
@@ -2114,10 +2115,12 @@ body.modal-open {
 }
 @media (max-width: 850px) {
   .second-social-fields { grid-template-columns: 1fr; gap: 4px; }
-  .social-platform-labels { font-size: 7px; }
-  .social-account-actions { gap: 3px; }
+  .social-field-toggles { gap: 3px; }
+  .second-social-toggle { padding: 3px 4px; font-size: 7px; }
+  .social-platform-labels { font-size: 6px; }
+  .social-account-actions { gap: 2px; }
   .social-account-actions .social-source-link,
-  .social-account-copies .copy-btn { padding: 1px 3px; font-size: 7px; }
+  .social-account-copies .copy-btn { padding: 1px 2px; font-size: 6px; }
 }
 
 /* Restore the initial compact inline layout for customer name and followers. */

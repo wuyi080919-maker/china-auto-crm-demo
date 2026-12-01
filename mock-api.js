@@ -69,7 +69,7 @@
         original_phone: `${place[2]}${String(1000 + i).slice(-4)}`, phone_e164: `${place[2]}${String(1000 + i).slice(-4)}`,
         additional_phones: [], removed_phones: [],
         is_virtual_phone: false, social_interaction_count: i % 5, country: place[0], country_code: "", city: place[1], source: sources[i % sources.length],
-        source_id: `DEMO-${10001 + i}`, source_url: "", source_2:i%6===0?"Instagram":"",source_id_2:i%6===0?`demo_profile_${i+1}`:"",language: i % 3 ? "英语" : "俄语",
+        source_id: `DEMO-${10001 + i}`, source_url: "", source_2:i%6===0?"Instagram":"",source_id_2:i%6===0?`demo_profile_${i+1}`:"",source_3:"",source_id_3:"",language: i % 3 ? "英语" : "俄语",
         customer_type: "海外客户", status, followup_stage: i % 5,
         followup_notes: i % 5 ? `第 ${i % 5} 次模拟回访：客户正在比较车型与价格。` : "",
         priority_contact_count: 0, followup_record_count: 0,
@@ -98,7 +98,7 @@
       const stored=localStorage.getItem(DB_KEY);if(!stored)return seed();
       const db=JSON.parse(stored);if(!db||!Array.isArray(db.customers))return seed();
       let changed=false;db.quotes||=[];db.demands||=[];db.activity_events||=[];db.interactions||={};
-      for(const c of db.customers){for(const [key,value] of [["additional_phones",[]],["removed_phones",[]],["social_followers",""]])if(c[key]===undefined){c[key]=value;changed=true}if(c.source_2===undefined){c.source_2="";changed=true}if(c.source_id_2===undefined){c.source_id_2="";changed=true}}
+      for(const c of db.customers){for(const [key,value] of [["additional_phones",[]],["removed_phones",[]],["social_followers",""]])if(c[key]===undefined){c[key]=value;changed=true}for(const key of ["source_2","source_id_2","source_3","source_id_3"])if(c[key]===undefined){c[key]="";changed=true}}
       for(const list of Object.values(db.interactions))for(const item of list){if(item.channel!=="回访"&&(item.channel==="重点客户联系"||!item.channel)){item.channel="回访";item.result="重点客户备忘";changed=true}}
       if(changed)save(db);return db;
     } catch (_) { return seed(); }
@@ -154,7 +154,7 @@
     for(const c of customers){let id=Number(c.id),code=String(c.customer_code||""),phone=String(c.phone_e164||"");if(!Number.isInteger(id)||id<1||ids.has(id))return "客户编号缺失或重复";if(!code||codes.has(code))return "客户专属编号缺失或重复";if(!phone)return "客户电话号码数据缺失";ids.add(id);codes.add(code);if(!virtualPhone(c))addPhone(phone,c);for(const [field,label] of [["additional_phones","附加电话"],["removed_phones","号码回收站"]]){const list=c[field]||[];if(!Array.isArray(list))return `客户${label}数据格式错误`;for(const item of list){const number=String(item?.phone_e164||"");if(!number)return `客户${label}缺少标准号码`;addPhone(number,c)}}}
     const duplicatePhones=[...phoneOwners].filter(([,owners])=>owners.length>1);if(duplicatePhones.length){const describe=c=>`${String(c.name||"未命名")}（${String(c.customer_code||"无编号")}${c.deleted_at?"，客户回收站":""}）`;return "数据包内发现重复电话号码，请检查以下客户：\n"+duplicatePhones.map(([phone,owners])=>`${phone}：${owners.map(describe).join("；")}`).join("\n")}
     for(const key of keys.slice(1))if(data[key].some(row=>!ids.has(Number(row.customer_id))))return "数据包中存在找不到客户的关联记录";
-    const normalizedCustomers=customers.map(c=>{const virtual=virtualPhone(c);let phone=String(c.phone_e164||"");if(virtual&&(!phone||phone==="虚拟号码"))phone=`VIRTUAL-MOBILE-${Date.now()}-${Number(c.id)}`;return {social_followers:"",additional_phones:[],removed_phones:[],source_2:"",source_id_2:"",...c,phone_e164:phone,original_phone:virtual?"虚拟号码":(c.original_phone||phone),is_virtual_phone:virtual}});
+    const normalizedCustomers=customers.map(c=>{const virtual=virtualPhone(c);let phone=String(c.phone_e164||"");if(virtual&&(!phone||phone==="虚拟号码"))phone=`VIRTUAL-MOBILE-${Date.now()}-${Number(c.id)}`;return {social_followers:"",additional_phones:[],removed_phones:[],source_2:"",source_id_2:"",source_3:"",source_id_3:"",...c,phone_e164:phone,original_phone:virtual?"虚拟号码":(c.original_phone||phone),is_virtual_phone:virtual}});
     const customerById=new Map(normalizedCustomers.map(c=>[Number(c.id),c]));
     const interactions={};for(const row of data.interactions){const id=Number(row.customer_id);(interactions[id]||=[]).push(row)}
     const quotes=data.quotes.map(q=>{const c=customerById.get(Number(q.customer_id));return {...q,customer_name:q.customer_name||c?.name||"未命名",customer_phone:q.customer_phone||c?.phone_e164||""}});
@@ -201,7 +201,7 @@
       if(!phone)return json({detail:"无法识别电话号码，请填写含国家区号的号码"},400);
       const owner=virtual?null:phoneOwner(db,phone);if(owner)return json({detail:`号码已存在于${owner.deleted_at?"回收站":"客户列表"}，客户编号：${owner.customer_code}`},409);
       const extras=[],seen=new Set([phone]);for(const raw of data.additional_phones||[]){const value=String(raw||"").trim();if(!value)continue;const number=normalizePhone(value,data.country);if(!number)return json({detail:`无法识别附加电话号码：${value}`},400);if(seen.has(number))return json({detail:"客户的电话号码重复，请检查主号码和附加号码"},409);const duplicate=phoneOwner(db,number);if(duplicate)return json({detail:`附加号码已由客户 ${duplicate.customer_code} 使用`},409);seen.add(number);extras.push({id:`p${Date.now().toString(36)}${extras.length}`,original_phone:value,phone_e164:number})}
-      const c = { id, customer_code: `CA${String(id).padStart(5,"0")}`, name: "",social_followers:"",additional_phones:extras,removed_phones:[], phone_e164: phone,original_phone:virtual?"虚拟号码":data.original_phone,is_virtual_phone: virtual, social_interaction_count: 0, country: "待核实", country_code:"",city: "", source: "手动录入", source_id: "",source_url:"",source_2:"",source_id_2:"", language: "", customer_type: "待分类", status: "待开发", followup_stage: 0, followup_notes: "", priority_contact_count: 0,followup_record_count:0, notes: "", created_at: now(), deleted_at: null, ...data, phone_e164: phone,original_phone:virtual?"虚拟号码":data.original_phone,additional_phones:extras,removed_phones:[],is_virtual_phone: virtual };
+      const c = { id, customer_code: `CA${String(id).padStart(5,"0")}`, name: "",social_followers:"",additional_phones:extras,removed_phones:[], phone_e164: phone,original_phone:virtual?"虚拟号码":data.original_phone,is_virtual_phone: virtual, social_interaction_count: 0, country: "待核实", country_code:"",city: "", source: "手动录入", source_id: "",source_url:"",source_2:"",source_id_2:"",source_3:"",source_id_3:"", language: "", customer_type: "待分类", status: "待开发", followup_stage: 0, followup_notes: "", priority_contact_count: 0,followup_record_count:0, notes: "", created_at: now(), deleted_at: null, ...data, phone_e164: phone,original_phone:virtual?"虚拟号码":data.original_phone,additional_phones:extras,removed_phones:[],is_virtual_phone: virtual };
       db.customers.push(c); save(db); return json(c, 201);
     }
     if ((match = path.match(/^\/customers\/(\d+)$/))) {

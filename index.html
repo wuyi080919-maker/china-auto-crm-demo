@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a78"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Auto CRM">
-<title>China Auto Export CRM</title><link rel="manifest" href="./manifest.webmanifest?v=20261201-2"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261201-2"><link rel="icon" type="image/png" sizes="192x192" href="./app-icon-192.png?v=20261201-2"><link rel="stylesheet" href="./style.css?v=20261201-25"><link rel="stylesheet" href="./form-overrides.css?v=20261201-50"><link rel="stylesheet" href="./pages-overrides.css?v=20261201-1">
+<title>China Auto Export CRM</title><link rel="manifest" href="./manifest.webmanifest?v=20261201-2"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261201-2"><link rel="icon" type="image/png" sizes="192x192" href="./app-icon-192.png?v=20261201-2"><link rel="stylesheet" href="./style.css?v=20261201-25"><link rel="stylesheet" href="./form-overrides.css?v=20261201-51"><link rel="stylesheet" href="./pages-overrides.css?v=20261201-1">
 </head>
 <body>
 <div id="login" class="login"><div class="login-card"><h1>China Auto Export CRM</h1><p>海外汽车出口客户管理系统</p>
@@ -21,5 +21,5 @@
 <main><header><div><div class="eyebrow">SALES WORKSPACE</div><h2 id="pagetitle">总览仪表盘</h2></div><div class="top-actions"><button id="export-backup" class="outline hidden" onclick="exportBackup()">导出备份</button><button id="import-backup-trigger" class="outline hidden" onclick="document.getElementById('backup-file').click()">导入备份</button><button id="dashboard-logout" class="outline" onclick="logout()">退出登录</button><button id="mobile-settings-button" class="outline mobile-settings-button hidden" onclick="openAccountMenu()">设置</button><input id="backup-file" type="file" accept=".db,.sqlite,.sqlite3" hidden onchange="restoreBackup(this)"><button onclick="openCustomer()">＋ 新增客户</button></div></header>
 <section id="content"></section></main></div>
 <div id="modal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3 id="modal-title">新增客户</h3><button type="button" class="ghost modal-close" aria-label="关闭" onclick="closeModal()">✕</button></div><div id="modal-body"></div></div></div>
-<div id="toast" class="toast"></div><script src="./mock-api.js?v=20261201-2"></script><script src="./app.js?v=20261201-27"></script><script src="./pages-overrides.js?v=20261201-1"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
+<div id="toast" class="toast"></div><script src="./mock-api.js?v=20261201-3"></script><script src="./app.js?v=20261201-28"></script><script src="./pages-overrides.js?v=20261201-1"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
 </body></html>
