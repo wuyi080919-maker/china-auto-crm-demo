@@ -90,7 +90,15 @@ function openCustomer(){$("modal-title").innerHTML='新增海外客户 <button t
 </div><div class="modal-actions"><span class="social-field-toggles"><button id="customer-social-2-toggle" type="button" class="outline second-social-toggle" onclick="toggleSocialAccount('customer',2)">＋ 第二社媒账户</button><button id="customer-social-3-toggle" type="button" class="outline second-social-toggle" onclick="toggleSocialAccount('customer',3)">＋ 第三社媒账户</button></span><button type="button" class="outline" onclick="closeModal()">取消</button><button>保存客户</button></div></form>`;
 showModal();$("customer-form").onsubmit=saveCustomer;setupPhoneDetection();setupLanguageAutoFill($("customer-form"));setupRememberedCustomerSource($("customer-form"))}
 function fillVirtualPhone(){let phone=document.querySelector('#customer-form [name="original_phone"]'),hint=$("phone-country-hint");if(!phone)return;phone.value="虚拟号码";phone.readOnly=true;phone.classList.add("virtual-phone-input");if(hint)hint.textContent="保存时自动生成唯一虚拟编号；真实电话号码查重规则不变";phone.focus()}
-function openEditCustomer(id){let c=customers.find(x=>x.id===id);if(!c)return;$("modal-title").innerHTML="编辑客户 · "+esc(c.customer_code)+' <button type="button" class="additional-phone-shortcut" onclick="addEditCustomerPhoneField()">＋ 增加电话号码</button>';$("modal-body").innerHTML=`<form id="edit-customer-form"><div class="form-grid">
+function openEditCustomer(id){
+    const c=customers.find(x=>x.id===id);
+    if(!c)return;
+    // Capture the row before the modal and mobile keyboard can move the viewport.
+    const row=$("customer-row-"+id);
+    const position=row && $("customer-count") && window.matchMedia("(max-width: 850px)").matches
+        ? {top:row.getBoundingClientRect().top, scrollY:window.scrollY, list:$("customer-rows")}
+        : null;
+    $("modal-title").innerHTML="编辑客户 · "+esc(c.customer_code)+' <button type="button" class="additional-phone-shortcut" onclick="addEditCustomerPhoneField()">＋ 增加电话号码</button>';$("modal-body").innerHTML=`<form id="edit-customer-form"><div class="form-grid">
 <div class="customer-name-pair"><label class="field">客户姓名<input name="name" value="${esc(c.name||"")}" placeholder="客户姓名 / 公司名称（可不填）"></label><label class="field">社媒粉丝数量<input name="social_followers" value="${esc(c.social_followers||"")}" placeholder="例如 8000、1.2万（可不填）"></label></div>
 ${c.is_virtual_phone?`<label class="field">客户电话号码<input name="original_phone" value="虚拟号码" required placeholder="输入带国家区号的电话号码"><small class="muted">获取到真实号码后可在此填写；保存时会检查是否重复</small></label>`:`<label class="field">客户电话号码<input value="${esc(c.original_phone||c.phone_e164||"")}" disabled><small class="muted">电话号码登记后不可修改</small></label>`}
 <div id="edit-additional-phones" class="additional-phone-list field full"></div><label class="field">国家<input name="country" value="${esc(c.country||"")}"></label><label class="field">城市<input name="city" value="${esc(c.city||"")}"></label>
@@ -101,10 +109,42 @@ ${c.is_virtual_phone?`<label class="field">客户电话号码<input name="origin
 <label class="field full">备注<textarea name="notes">${esc(c.notes||"")}</textarea></label>
 <div id="edit-social-2" class="second-social-fields ${hasSocialAccount(c.source_2,c.source_id_2)?"":"hidden"}"><label class="field">第二社媒平台<select name="source_2"><option value="">请选择</option><option ${socialPlatformValue(c.source_2,c.source_id_2)==="Instagram"?"selected":""}>Instagram</option><option ${socialPlatformValue(c.source_2,c.source_id_2)==="TikTok"?"selected":""}>TikTok</option></select></label><label class="field">第二社媒账号 ID / 链接<input name="source_id_2" value="${esc(c.source_id_2||"")}" placeholder="账号 ID 或主页链接"></label></div>
 <div id="edit-social-3" class="second-social-fields ${hasSocialAccount(c.source_3,c.source_id_3)?"":"hidden"}"><label class="field">第三社媒平台<select name="source_3"><option value="">请选择</option><option ${socialPlatformValue(c.source_3,c.source_id_3)==="Instagram"?"selected":""}>Instagram</option><option ${socialPlatformValue(c.source_3,c.source_id_3)==="TikTok"?"selected":""}>TikTok</option></select></label><label class="field">第三社媒账号 ID / 链接<input name="source_id_3" value="${esc(c.source_id_3||"")}" placeholder="账号 ID 或主页链接"></label></div>
-</div><div class="modal-actions"><span class="social-field-toggles"><button id="edit-social-2-toggle" type="button" class="outline second-social-toggle" onclick="toggleSocialAccount('edit',2)">${hasSocialAccount(c.source_2,c.source_id_2)?"− 收起第二社媒账户":"＋ 第二社媒账户"}</button><button id="edit-social-3-toggle" type="button" class="outline second-social-toggle" onclick="toggleSocialAccount('edit',3)">${hasSocialAccount(c.source_3,c.source_id_3)?"− 收起第三社媒账户":"＋ 第三社媒账户"}</button></span><button type="button" class="outline" onclick="closeModal()">取消</button><button>保存修改</button></div></form>`;showModal();renderEditAdditionalPhones(c.additional_phones||[]);$("edit-customer-form").onsubmit=e=>saveCustomerEdit(e,id);setupLanguageAutoFill($("edit-customer-form"))}
+</div><div class="modal-actions"><span class="social-field-toggles"><button id="edit-social-2-toggle" type="button" class="outline second-social-toggle" onclick="toggleSocialAccount('edit',2)">${hasSocialAccount(c.source_2,c.source_id_2)?"− 收起第二社媒账户":"＋ 第二社媒账户"}</button><button id="edit-social-3-toggle" type="button" class="outline second-social-toggle" onclick="toggleSocialAccount('edit',3)">${hasSocialAccount(c.source_3,c.source_id_3)?"− 收起第三社媒账户":"＋ 第三社媒账户"}</button></span><button type="button" class="outline" onclick="closeModal()">取消</button><button>保存修改</button></div></form>`;showModal();renderEditAdditionalPhones(c.additional_phones||[]);$("edit-customer-form").onsubmit=e=>saveCustomerEdit(e,id,position);setupLanguageAutoFill($("edit-customer-form"))}
 function customerFormData(form,editing=false){let fd=new FormData(form),d=Object.fromEntries(fd),custom=String(d.language_custom||"").trim();d.additional_phones=fd.getAll("additional_phones").map(x=>String(x||"").trim()).filter(Boolean);for(let n=2;n<=3;n++){let source=`source_${n}`,id=`source_id_${n}`;if(!d[source]&&d[id])d[source]=socialPlatformValue("",d[id])}if(custom)d.language=custom;delete d.language_custom;if(editing&&d.original_phone==="虚拟号码")delete d.original_phone;if(!d.next_followup)d.next_followup=null;return d}
 function validateSocialAccounts(d){for(let n=2;n<=3;n++){let platform=String(d[`source_${n}`]||"").trim(),id=String(d[`source_id_${n}`]||"").trim();if(Boolean(platform)!==Boolean(id)){toast(`第${n}社媒账户的平台和账号需要同时填写，或同时留空`);return false}if(n===3&&(platform||id)&&!String(d.source_id_2||"").trim()){toast("请先填写第二社媒账户，再添加第三社媒账户");return false}}return true}
-async function saveCustomerEdit(e,id){e.preventDefault();let d=customerFormData(e.target,true);if(!validateSocialAccounts(d))return;try{await api(`/customers/${id}`,{method:"PATCH",body:d});closeModal();toast("客户资料已更新");page==="reminders"?priorityCustomerPage():customerPage()}catch(e){toast(e.message)}}
+function refreshEditedCustomer(updated,position){
+    const customer=customers.find(c=>c.id===updated.id);
+    // The list also holds follow-up counts that the edit response omits.
+    Object.assign(customer,updated);
+    const filters=["country-filter","city-filter","source-filter"].map(id=>[$(id),$(id).value]);
+    updateCityFilter();
+    // Keep a selected filter even if its last matching customer just changed.
+    for(const [select,value] of filters){
+        if(value && !select.value)select.add(new Option(value+"（0）",value,true,true));
+    }
+    filterCustomers();
+    const row=$("customer-row-"+updated.id);
+    const target=row ? window.scrollY+row.getBoundingClientRect().top-position.top : position.scrollY;
+    window.scrollTo(0,target);
+}
+
+async function saveCustomerEdit(e,id,position){
+    e.preventDefault();
+    const d=customerFormData(e.target,true);
+    if(!validateSocialAccounts(d))return;
+    try{
+        const updated=await api(`/customers/${id}`,{method:"PATCH",body:d});
+        closeModal();
+        toast("客户资料已更新");
+        if(position){
+            if(position.list===$("customer-rows"))refreshEditedCustomer(updated,position);
+        }else if(page==="reminders"){
+            priorityCustomerPage();
+        }else{
+            customerPage();
+        }
+    }catch(e){toast(e.message)}
+}
 async function saveCustomer(e){e.preventDefault();let d=customerFormData(e.target);if(!validateSocialAccounts(d))return;try{await api("/customers",{method:"POST",body:d});closeModal();toast("客户保存成功");go("customers")}catch(e){toast(e.message)}}
 function languageForCountry(country){let name=String(country||"").trim(),map={"中国":"中文","香港":"中文","澳门":"中文","台湾":"中文","俄罗斯":"俄语","哈萨克斯坦":"俄语","吉尔吉克斯坦":"俄语","吉尔吉斯斯坦":"俄语","乌兹别克斯坦":"俄语","塔吉克斯坦":"俄语","白俄罗斯":"俄语","乌克兰":"俄语","格鲁吉亚":"俄语","阿塞拜疆":"俄语","伊朗":"波斯语","阿富汗":"波斯语","伊拉克":"阿拉伯语","沙特阿拉伯":"阿拉伯语","阿拉伯联合酋长国":"阿拉伯语","阿联酋":"阿拉伯语","科威特":"阿拉伯语","埃及":"阿拉伯语","摩洛哥":"阿拉伯语","阿尔及利亚":"阿拉伯语","土耳其":"土耳其语","法国":"法语","科特迪瓦":"法语","象牙海岸":"法语","贝宁":"法语","西班牙":"西班牙语","墨西哥":"西班牙语","多米尼加共和国":"西班牙语","巴西":"葡萄牙语","葡萄牙":"葡萄牙语","韩国":"韩语","美国":"英语","英国":"英语","加拿大":"英语","澳大利亚":"英语","新西兰":"英语","新加坡":"英语","印度":"英语","巴基斯坦":"英语","孟加拉国":"英语","尼日利亚":"英语","乌干达":"英语","南非":"英语","印度尼西亚":"英语","马来西亚":"英语","菲律宾":"英语","泰国":"英语","蒙古":"俄语"};return map[name]||"英语"}
 function setupLanguageAutoFill(form){if(!form)return;let country=form.querySelector('[name="country"]'),select=form.querySelector('[name="language"]'),custom=form.querySelector('[name="language_custom"]');if(!country||!select||!custom)return;let apply=()=>{select.value=languageForCountry(country.value);custom.value=""};country.addEventListener("change",apply);country.addEventListener("blur",apply);select.addEventListener("change",()=>{custom.value=""})}
