@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a78"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Auto CRM">
-<title>China Auto Export CRM</title><link rel="manifest" href="./manifest.webmanifest?v=20261201-2"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261201-2"><link rel="icon" type="image/png" sizes="192x192" href="./app-icon-192.png?v=20261201-2"><link rel="stylesheet" href="./style.css?v=20261201-25"><link rel="stylesheet" href="./form-overrides.css?v=20261201-52"><link rel="stylesheet" href="./pages-overrides.css?v=20261201-1">
+<title>China Auto Export CRM</title><link rel="manifest" href="./manifest.webmanifest?v=20261201-2"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261201-2"><link rel="icon" type="image/png" sizes="192x192" href="./app-icon-192.png?v=20261201-2"><link rel="stylesheet" href="./style.css?v=20261201-25"><link rel="stylesheet" href="./form-overrides.css?v=20261217-1"><link rel="stylesheet" href="./pages-overrides.css?v=20261217-1">
 </head>
 <body>
 <div id="login" class="login"><div class="login-card"><h1>China Auto Export CRM</h1><p>海外汽车出口客户管理系统</p>
@@ -11,15 +11,14 @@
 <button onclick="login()">登录系统</button><small>公开演示模板，任何人都能打开。数据只保存在当前浏览器，不会由 CRM 上传到 GitHub；请勿把客户数据包提交到仓库。</small></div></div>
 <div id="app" class="shell hidden">
 <aside><div class="brand">CA <span>CRM</span></div><nav>
-<button class="nav active" data-page="dashboard">▦ 总览仪表盘</button>
-<button class="nav" data-page="customers">♙ 客户管理</button>
-<button class="nav" data-page="reminders">★ 重点客户</button>
-<button class="nav" data-page="quotes">＄ 报价管理</button>
-<button class="nav" data-page="trash">♲ 客户回收站</button>
-<button class="nav settings-nav" type="button" title="设置" aria-label="设置">⚙ 设置</button>
+<button class="nav active" data-page="dashboard" aria-label="总览仪表盘"><span class="nav-icon" aria-hidden="true">▦</span><span class="nav-label">总览仪表盘</span></button>
+<button class="nav" data-page="customers" aria-label="客户管理"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-label">客户管理</span></button>
+<button class="nav" data-page="reminders" aria-label="重点客户"><span class="nav-icon" aria-hidden="true">★</span><span class="nav-label">重点客户</span></button>
+<button class="nav" data-page="peers" aria-label="同行"><span class="nav-icon" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="8" cy="8" r="3.5"/><path d="M1.5 20v-1a6.5 5 0 0 1 13 0v1M15 5a3.5 3.5 0 0 1 0 7m2 2c3 .5 5 2.5 5 5v1"/></svg></span><span class="nav-label">同行</span></button>
+<button class="nav settings-nav" type="button" data-page="settings" aria-label="设置"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">设置</span></button>
 </nav><div class="side-foot">China Auto Export<br><small id="userlabel"></small></div></aside>
-<main><header><div><div class="eyebrow">SALES WORKSPACE</div><h2 id="pagetitle">总览仪表盘</h2></div><div class="top-actions"><button id="export-backup" class="outline hidden" onclick="exportBackup()">导出备份</button><button id="import-backup-trigger" class="outline hidden" onclick="document.getElementById('backup-file').click()">导入备份</button><button id="dashboard-logout" class="outline" onclick="logout()">退出登录</button><button id="mobile-settings-button" class="outline mobile-settings-button hidden" onclick="openAccountMenu()">设置</button><input id="backup-file" type="file" accept=".db,.sqlite,.sqlite3" hidden onchange="restoreBackup(this)"><button onclick="openCustomer()">＋ 新增客户</button></div></header>
+<main><header><div><div class="eyebrow">SALES WORKSPACE</div><h2 id="pagetitle">总览仪表盘</h2></div><div class="top-actions"><button id="settings-logout" type="button" class="outline hidden" onclick="logout()">退出登录</button><button id="new-customer" onclick="openCustomer()">＋ 新增客户</button></div></header>
 <section id="content"></section></main></div>
 <div id="modal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h3 id="modal-title">新增客户</h3><button type="button" class="ghost modal-close" aria-label="关闭" onclick="closeModal()">✕</button></div><div id="modal-body"></div></div></div>
-<div id="toast" class="toast"></div><script src="./mock-api.js?v=20261201-3"></script><script src="./app.js?v=20261214-31"></script><script src="./pages-overrides.js?v=20261201-1"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
+<div id="toast" class="toast"></div><script src="./mock-api.js?v=20261217-1"></script><script src="./app.js?v=20261217-1"></script><script src="./pages-overrides.js?v=20261217-1"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
 </body></html>
